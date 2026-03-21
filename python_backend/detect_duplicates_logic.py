@@ -8,6 +8,7 @@ import io
 import logging
 from PIL import Image
 from pymongo import MongoClient
+from bson import ObjectId
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 import requests
@@ -110,6 +111,32 @@ def get_issue_locality_tokens(issue):
 
     return tokens
 
+def find_issue_by_id(collection, target_issue_id):
+    normalized_id = str(target_issue_id or "").strip()
+    if not normalized_id:
+        return None
+
+    queries = [
+        {"_id": normalized_id},
+        {"id": normalized_id},
+        {"issue_id": normalized_id},
+    ]
+
+    if ObjectId.is_valid(normalized_id):
+        object_id = ObjectId(normalized_id)
+        queries.extend([
+            {"_id": object_id},
+            {"id": object_id},
+            {"issue_id": object_id},
+        ])
+
+    for query in queries:
+        target = collection.find_one(query)
+        if target:
+            return target
+
+    return None
+
 def detect_duplicates(mongo_uri, target_issue_id, project_root, db_name=None):
     try:
         client = MongoClient(mongo_uri)
@@ -118,7 +145,7 @@ def detect_duplicates(mongo_uri, target_issue_id, project_root, db_name=None):
     except Exception as e:
         return {"error": f"Database connection failed: {str(e)}"}
 
-    target = collection.find_one({"_id": target_issue_id})
+    target = find_issue_by_id(collection, target_issue_id)
     if not target:
         return {"error": "Target issue not found"}
 
@@ -144,13 +171,15 @@ def detect_duplicates(mongo_uri, target_issue_id, project_root, db_name=None):
         target_img_phash = get_image_phash(target_img_url)
 
     candidates = list(collection.find({
-        "_id": {"$ne": target_issue_id},
         "status": {"$ne": "Rejected"}
     }))
 
     results = []
     
     for row in candidates:
+        if str(row.get('_id')) == str(target.get('_id')):
+            continue
+
         candidate_category = normalize_text(row.get('category', ''))
         c_text = " ".join(filter(None, [
             row.get('category', ""),

@@ -79,9 +79,16 @@ export async function verifyVoterIdAction(input: VerifyVoterIdInput) {
 
 export async function detectDuplicatesAction(issueId: string) {
     const pythonApiUrl = getPythonApiUrl();
-    const mongoUri = process.env.MONGODB_URI || "";
-    const dbName = process.env.MONGODB_DB_NAME || "";
+    const mongoUri = (process.env.MONGODB_DIRECT_URI || process.env.MONGODB_URI || "").trim();
+    const dbName = (process.env.MONGODB_DB_NAME || "").trim();
     let apiError: any;
+
+    if (!mongoUri) {
+        return {
+            matches: [],
+            error: "Duplicate detection database URI is not configured.",
+        };
+    }
 
     try {
         if (!pythonApiUrl) {
