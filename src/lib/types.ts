@@ -38,6 +38,7 @@ export type LocalityScoreResult = {
   pincode: string;
   score: number;
   grade: string;
+  hasReports: boolean;
   totalIssues: number;
   resolvedIssues: number;
   openIssues: number;

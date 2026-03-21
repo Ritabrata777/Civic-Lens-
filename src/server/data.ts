@@ -1279,22 +1279,22 @@ export async function getLocalityScoreByPincode(rawPincode: string): Promise<Loc
     throw new Error('Please enter a valid 6-digit pincode.');
   }
 
-  await ensureDatabaseWriteAccess('getLocalityScoreByPincode');
+  return withDatabaseReadFallback('getLocalityScoreByPincode', buildLocalityScore(pincode, []), async () => {
+    const issues = await IssueModel.find({})
+      .select('_id category status is_urgent location_address postal_code location_lat location_lng')
+      .lean();
 
-  const issues = await IssueModel.find({})
-    .select('_id category status is_urgent location_address postal_code location_lat location_lng')
-    .lean();
+    const normalizedIssues: LocalityLookupIssue[] = [];
 
-  const normalizedIssues: LocalityLookupIssue[] = [];
-
-  for (const issue of issues as LocalityLookupIssue[]) {
-    const issuePincode = await resolveIssuePincode(issue);
-    if (issuePincode === pincode) {
-      normalizedIssues.push(issue);
+    for (const issue of issues as LocalityLookupIssue[]) {
+      const issuePincode = await resolveIssuePincode(issue);
+      if (issuePincode === pincode) {
+        normalizedIssues.push(issue);
+      }
     }
-  }
 
-  return buildLocalityScore(pincode, normalizedIssues);
+    return buildLocalityScore(pincode, normalizedIssues);
+  });
 }
 
 export async function addResolutionEvidence(issueId: string, adminId: string, imageUrl: string, notes?: string) {

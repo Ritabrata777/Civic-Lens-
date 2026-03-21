@@ -60,6 +60,7 @@ export function buildLocalityScore(pincode: string, issues: LocalitySourceIssue[
   }
 
   const totalIssues = issues.length;
+  const hasReports = totalIssues > 0;
   const openIssues = totalIssues - resolvedIssues;
   const issuePenalty = Math.min(100, totalIssues * 10);
   const baseScore = Math.max(0, 100 - issuePenalty);
@@ -73,26 +74,30 @@ export function buildLocalityScore(pincode: string, issues: LocalitySourceIssue[
 
   const localityName = getLocalityName(addresses, pincode);
 
-  let grade = 'Excellent';
-  if (score < 40) {
-    grade = 'Critical';
-  } else if (score < 60) {
-    grade = 'Weak';
-  } else if (score < 80) {
-    grade = 'Fair';
-  } else if (score < 90) {
-    grade = 'Strong';
+  let grade = 'No Data Yet';
+  if (hasReports) {
+    grade = 'Excellent';
+    if (score < 40) {
+      grade = 'Critical';
+    } else if (score < 60) {
+      grade = 'Weak';
+    } else if (score < 80) {
+      grade = 'Fair';
+    } else if (score < 90) {
+      grade = 'Strong';
+    }
   }
 
   const topIssue = issueCounts[0];
   const summary = totalIssues === 0
-    ? `No civic issues have been reported yet for ${pincode}.`
+    ? `No one has uploaded any civic issues for ${pincode} yet, so 100 is only a possible baseline and not a confirmed civic score.`
     : `${localityName} has ${totalIssues} reported issue${totalIssues === 1 ? '' : 's'}. ${topIssue ? `${topIssue.count} ${topIssue.category.toLowerCase()} complaint${topIssue.count === 1 ? '' : 's'} lead the list.` : ''}`;
 
   return {
     pincode,
     score,
     grade,
+    hasReports,
     totalIssues,
     resolvedIssues,
     openIssues,

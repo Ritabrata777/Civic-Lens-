@@ -45,6 +45,9 @@ if (!cached) {
 }
 
 const DATABASE_RETRY_COOLDOWN_MS = 15000;
+const SERVER_SELECTION_TIMEOUT_MS = Number(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS || 10000);
+const CONNECT_TIMEOUT_MS = Number(process.env.MONGODB_CONNECT_TIMEOUT_MS || 10000);
+const SOCKET_TIMEOUT_MS = Number(process.env.MONGODB_SOCKET_TIMEOUT_MS || 15000);
 
 async function connectToDatabase() {
     if (cached!.conn) {
@@ -64,9 +67,9 @@ async function connectToDatabase() {
         const opts = {
             bufferCommands: false,
             dbName: process.env.MONGODB_DB_NAME,
-            serverSelectionTimeoutMS: 3000,
-            connectTimeoutMS: 3000,
-            socketTimeoutMS: 5000,
+            serverSelectionTimeoutMS: SERVER_SELECTION_TIMEOUT_MS,
+            connectTimeoutMS: CONNECT_TIMEOUT_MS,
+            socketTimeoutMS: SOCKET_TIMEOUT_MS,
         };
 
         cached!.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {

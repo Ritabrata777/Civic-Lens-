@@ -27,7 +27,9 @@ export function LeaderboardReveal({ entries }: LeaderboardRevealProps) {
 
     const scoreTone = !result
         ? 'from-slate-500 to-slate-700'
-        : result.score < 40
+        : !result.hasReports
+            ? 'from-slate-500 to-slate-700'
+            : result.score < 40
             ? 'from-rose-500 to-red-700'
             : result.score < 70
                 ? 'from-amber-400 to-orange-600'
@@ -98,7 +100,7 @@ export function LeaderboardReveal({ entries }: LeaderboardRevealProps) {
                         <CardContent className="space-y-4">
                             {!result && !error ? (
                                 <div className="rounded-2xl border border-dashed border-border/70 bg-muted/20 p-6 text-sm text-muted-foreground">
-                                    Enter a pincode like <span className="font-semibold text-foreground">713103</span> to see the civic health score. Base score starts at 100, and each issue lowers it by 10 points.
+                                    Enter a pincode like <span className="font-semibold text-foreground">713103</span> to see the civic health score. If nobody has reported any issues there yet, we will show that the score is only an estimate.
                                 </div>
                             ) : null}
 
@@ -115,7 +117,12 @@ export function LeaderboardReveal({ entries }: LeaderboardRevealProps) {
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
                                                 <p className="text-sm uppercase tracking-[0.24em] text-white/70">Locality Score</p>
-                                                <h3 className="mt-2 text-4xl font-bold">{result.score}/100</h3>
+                                                <h3 className={`mt-2 font-bold ${result.hasReports ? 'text-4xl' : 'text-3xl'}`}>
+                                                    {result.hasReports ? `${result.score}/100` : 'No issue data yet'}
+                                                </h3>
+                                                {!result.hasReports ? (
+                                                    <p className="mt-2 text-sm text-white/80">Possible baseline: {result.score}/100</p>
+                                                ) : null}
                                                 <p className="mt-2 text-sm text-white/80">{result.localityName}</p>
                                             </div>
                                             <div className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">
@@ -150,7 +157,9 @@ export function LeaderboardReveal({ entries }: LeaderboardRevealProps) {
                                             Score model
                                         </div>
                                         <p className="mt-2 text-sm text-muted-foreground">
-                                            Base score is 100. Each reported issue reduces 10 points. Resolved issues add a small recovery boost, while urgent complaints increase the penalty.
+                                            {result.hasReports
+                                                ? 'Base score is 100. Each reported issue reduces 10 points. Resolved issues add a small recovery boost, while urgent complaints increase the penalty.'
+                                                : 'Nobody has uploaded an issue for this pincode yet. Because the model starts from 100 and subtracts from actual reports, this is only a possible baseline, not proof that the area is perfect.'}
                                         </p>
                                     </div>
 
@@ -160,7 +169,7 @@ export function LeaderboardReveal({ entries }: LeaderboardRevealProps) {
                                         </div>
                                         <div className="space-y-3 p-4">
                                             {result.issueCounts.length === 0 ? (
-                                                <p className="text-sm text-muted-foreground">No reports found for this pincode yet.</p>
+                                                <p className="text-sm text-muted-foreground">No one has uploaded any issues for this pincode yet.</p>
                                             ) : (
                                                 result.issueCounts.map((issue) => (
                                                     <div key={issue.category} className="flex items-center justify-between rounded-xl bg-muted/30 px-4 py-3">
