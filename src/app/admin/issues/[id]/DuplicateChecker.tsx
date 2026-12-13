@@ -96,25 +96,25 @@ export function DuplicateChecker({ issueId }: { issueId: string }) {
                     <div className="space-y-4">
                         <p className="text-sm font-medium text-amber-900 dark:text-amber-100">Found {matches.length} potential duplicate(s):</p>
                         {matches.map((match) => (
-                            <div key={match.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm dark:border-white/10 dark:bg-slate-950/55">
-                                <div className="flex items-start justify-between gap-2">
-                                    <div className="font-medium text-slate-950 dark:text-slate-50">
-                                        <Link href={`/admin/issues/${match.id}`} className="flex items-center gap-1 hover:text-amber-700 hover:underline dark:hover:text-amber-300">
-                                            {match.title || "Untitled Issue"}
-                                            <ExternalLink className="w-3 h-3" />
+                            <div key={match.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 text-sm shadow-sm dark:border-white/10 dark:bg-slate-950/55">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0 font-medium text-slate-950 dark:text-slate-50">
+                                        <Link href={`/admin/issues/${match.id}`} className="inline-flex items-center gap-1 break-words hover:text-amber-700 hover:underline dark:hover:text-amber-300">
+                                            <span>{match.title || "Untitled Issue"}</span>
+                                            <ExternalLink className="w-3 h-3 shrink-0" />
                                         </Link>
                                     </div>
                                     <Badge
                                         variant="outline"
                                         className={match.score > 80
-                                            ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
-                                            : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"}
+                                            ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200 shrink-0"
+                                            : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 shrink-0"}
                                     >
                                         {match.score}% Match
                                     </Badge>
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4 text-xs text-slate-600 dark:text-slate-300">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs text-slate-600 dark:text-slate-300">
                                     <div className="space-y-1 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/80">
                                         <div className="flex justify-between font-medium">
                                             <span>Text Similarity</span>

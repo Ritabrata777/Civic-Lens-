@@ -1,17 +1,16 @@
-import { } from "lucide-react";
+import Link from 'next/link';
+import { ScanEye } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-card/50 mt-12">
-      <div className="container mx-auto px-4 py-6">
-        <div className="flex flex-col md:flex-row justify-between items-center text-sm text-muted-foreground">
-          <div className="flex items-center gap-2 font-bold text-primary/80">
-
-            <span className="font-headline">Civic Lens</span>
-          </div>
-          <p className="mt-4 md:mt-0">&copy; {new Date().getFullYear()} Civic Lens. All rights reserved.</p>
-        </div>
-      </div>
+    <footer className="site-foot">
+      <Link href="/" className="journal-brand"><ScanEye /> CivicLens</Link>
+      <nav aria-label="Footer">
+        <Link href="/issues">Public Square</Link>
+        <Link href="/report">Report an issue</Link>
+        <Link href="/civic-score">Civic Score</Link>
+      </nav>
+      <small>&copy; {new Date().getFullYear()} CivicLens</small>
     </footer>
   );
 }

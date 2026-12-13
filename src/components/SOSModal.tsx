@@ -33,7 +33,7 @@ const SOS_BUTTONS = [
     },
 ];
 
-export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
+export function SOSModal({ isLoggedIn, compact }: { isLoggedIn?: boolean; compact?: boolean }) {
     const { toast } = useToast();
     const [open, setOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
@@ -180,10 +180,17 @@ export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="lg" variant="destructive" className="h-12 gap-2 px-8 shadow-lg shadow-red-500/25">
-                    <Siren className="h-5 w-5" />
-                    SOS Emergency
-                </Button>
+                {compact ? (
+                    <Button aria-label="SOS emergency" size="sm" variant="destructive" className="h-9 gap-1.5 px-3 shadow-md shadow-red-500/20 text-xs font-bold">
+                        <Siren className="h-4 w-4" />
+                        <span className="hidden sm:inline">SOS</span>
+                    </Button>
+                ) : (
+                    <Button size="lg" variant="destructive" className="h-12 gap-2 px-8 shadow-lg shadow-red-500/25">
+                        <Siren className="h-5 w-5" />
+                        SOS Emergency
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="sm:max-w-2xl dark:border-white/10 dark:bg-slate-950/95">
                 <DialogHeader>
@@ -215,11 +222,11 @@ export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             disabled={isPending}
                         />
 
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="rounded-full"
+                                className="w-full rounded-full sm:w-auto"
                                 onClick={() => {
                                     setShowOtherComposer(false);
                                     setOtherDetails("");
@@ -232,7 +239,7 @@ export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
                                 type="button"
                                 onClick={handleOtherSend}
                                 disabled={isPending}
-                                className="rounded-full bg-sky-600 text-white hover:bg-sky-700"
+                                className="w-full rounded-full bg-sky-600 text-white hover:bg-sky-700 sm:w-auto"
                             >
                                 {isPending && activeType === "Other Emergency" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                                 Send Other SOS
@@ -240,7 +247,7 @@ export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                         {SOS_BUTTONS.map((item) => {
                             const Icon = item.icon;
                             const isLoading = isPending && activeType === item.value;
@@ -253,19 +260,19 @@ export function SOSModal({ isLoggedIn }: { isLoggedIn?: boolean }) {
                                     onClick={() => handleSOS(item.value)}
                                     disabled={isPending}
                                     className={cn(
-                                        "group h-auto min-h-[13.5rem] flex-col items-center justify-between gap-5 rounded-[2rem] border-2 px-5 py-7 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg",
+                                        "group h-auto min-h-[5.25rem] flex-row items-center justify-start gap-4 rounded-2xl border-2 px-4 py-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg sm:min-h-[13.5rem] sm:flex-col sm:justify-between sm:gap-5 sm:rounded-[2rem] sm:px-5 sm:py-7 sm:text-center",
                                         item.className
                                     )}
                                 >
                                     <div className={cn(
-                                        "flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105",
+                                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 sm:h-16 sm:w-16",
                                         item.ringClassName
                                     )}>
-                                        {isLoading ? <Loader2 className="h-7 w-7 animate-spin" /> : <Icon className="h-7 w-7" />}
+                                        {isLoading ? <Loader2 className="h-6 w-6 animate-spin sm:h-7 sm:w-7" /> : <Icon className="h-6 w-6 sm:h-7 sm:w-7" />}
                                     </div>
-                                    <div className="flex min-h-[4.5rem] flex-col items-center justify-center space-y-1">
-                                        <div className="text-2xl font-bold leading-none">{item.label}</div>
-                                        <div className="max-w-[9rem] text-center text-[0.78rem] font-medium leading-4 opacity-80 dark:opacity-90">
+                                    <div className="flex min-w-0 flex-col items-start justify-center space-y-1 sm:min-h-[4.5rem] sm:items-center">
+                                        <div className="text-lg font-bold leading-none sm:text-2xl">{item.label}</div>
+                                        <div className="text-left text-[0.78rem] font-medium leading-4 opacity-80 dark:opacity-90 sm:max-w-[9rem] sm:text-center">
                                             Tap to alert nearby helpers
                                         </div>
                                     </div>

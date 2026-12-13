@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import Link from 'next/link';
 import { Gift, LayoutDashboard, LogOut, Siren, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { adminLogoutAction } from "@/server/actions";
-import { connectWallet, isWalletConnected } from "@/lib/web3";
+import { isWalletConnected } from "@/lib/web3";
 import { Loader2 } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -79,20 +78,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="municipal-book flex flex-col">
       {pathname !== "/admin/login" && (
-        <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 items-center justify-between">
-            <div className="flex items-center gap-5">
+        <header className="admin-tabs">
+          <div className="admin-mast container flex min-h-14 flex-wrap items-center justify-between gap-2 py-2">
+            <div className="contents lg:flex lg:items-center lg:gap-5">
               <div className="flex items-center gap-2 font-semibold">
                 <LayoutDashboard className="h-5 w-5" />
                 <span>Admin Dashboard</span>
               </div>
 
-              <nav className="hidden items-center gap-2 md:flex">
+              <nav className="order-last flex w-full flex-wrap items-center gap-1.5 lg:order-none lg:w-auto">
                 <Link
                   href="/admin/dashboard"
-                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`rounded-full px-3 py-1.5 text-xs sm:text-sm transition-colors ${
                     pathname === "/admin/dashboard"
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -102,7 +101,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </Link>
                 <Link
                   href="/admin/sos"
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs sm:text-sm transition-colors ${
                     pathname === "/admin/sos"
                       ? "bg-red-600 text-white"
                       : "text-muted-foreground hover:bg-red-50 hover:text-red-700"
@@ -113,10 +112,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </Link>
                 <Link
                   href="/admin/rewards"
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs sm:text-sm transition-colors ${
                     pathname === "/admin/rewards"
-                      ? "bg-emerald-600 text-white"
-                      : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-700"
+                      ? "glass-action"
+                      : "text-muted-foreground hover:bg-muted hover:text-primary"
                   }`}
                 >
                   <Gift className="h-3.5 w-3.5" />
@@ -149,7 +148,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
       )}
-      <div className="container mx-auto py-8 flex-1">
+      <div className="w-full min-w-0 px-0 py-4 sm:py-6 flex-1">
         {children}
       </div>
     </div>

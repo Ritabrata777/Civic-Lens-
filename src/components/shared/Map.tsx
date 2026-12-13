@@ -18,8 +18,16 @@ export default function MapComponent({ lat, lng }: MapComponentProps) {
         <div className="text-center text-muted-foreground p-4">
           <p className="font-semibold">Map not available</p>
           <p className="text-xs">MapTiler API key is missing.</p>
-          <p className="text-xs mt-2">Please add <code className="bg-secondary px-1 py-0.5 rounded">NEXT_PUBLIC_MAPTILER_KEY</code> to your environment variables.</p>
+          <p className="text-xs mt-2">Please add <code className="bg-secondary px-1 py-0.5 rounded">NEXT_PUBLIC_MAPTILER_API_KEY</code> to your environment variables.</p>
         </div>
+      </div>
+    );
+  }
+
+  if (lat == null || lng == null || isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) {
+    return (
+      <div className="flex items-center justify-center h-full w-full bg-muted rounded-lg border border-dashed">
+        <p className="text-muted-foreground text-sm font-medium">Location coordinates unavailable</p>
       </div>
     );
   }

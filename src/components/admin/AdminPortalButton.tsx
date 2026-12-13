@@ -1,11 +1,18 @@
-import React from 'react'
 import { Button } from '../ui/button'
 import Link from 'next/link'
+import { getUserById } from '@/server/data'
+import { getAuthUserId } from '@/lib/auth-server'
 
-const AdminPortalButton = () => {
+const AdminPortalButton = async () => {
+  const userId = await getAuthUserId();
+  if (!userId) return null;
+
+  const user = await getUserById(userId);
+  if (!user || user.role !== 'admin') return null;
+
   return (
     <div>
-        <nav className="hidden md:flex justify-end gap-6">
+        <nav className="hidden lg:flex justify-end gap-6">
             <Button size="sm" variant="ghost">
               <Link href="/admin">
               Admin Portal

@@ -1,13 +1,28 @@
 "use server"
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { ethers } from "ethers";
-import { addIssue, incrementUpvote, updateIssueStatus, getUserById, getUserNotifications, deleteIssue, createSOSAlert, getAppNotifications, acceptSOSAlert, resolveSOSAlert, createRewardClaim, getRewardClaimById, getRewardClaimSummary, markRewardClaimPaid, rejectRewardClaim, updateUserWalletAddress } from "./data";
+import { addIssue, incrementUpvote, updateIssueStatus, getUserById, getUserNotifications, deleteIssue, createSOSAlert, getAppNotifications, acceptSOSAlert, resolveSOSAlert, createRewardClaim, getRewardClaimById, getRewardClaimSummary, markRewardClaimPaid, rejectRewardClaim, updateUserWalletAddress, getSOSAlertById, updateSOSHelperLocation, createAppNotification } from "./data";
 import type { IssueStatus } from "@/lib/types";
 import { issueCategories } from "@/lib/types";
 import { detectDuplicatesAction } from "@/ai/actions";
+import { getAuthUserId } from "@/lib/auth-server";
+import { signSessionToken } from "@/lib/session";
+
+async function validateCsrfOrigin(): Promise<boolean> {
+  const headerStore = await headers();
+  const origin = headerStore.get('origin');
+  const host = headerStore.get('host');
+  if (!origin || !host) return true; // Allow server-side calls without origin
+  try {
+    const originHost = new URL(origin).host;
+    return originHost === host;
+  } catch {
+    return false;
+  }
+}
 const issueSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long"),
   description: z.string().min(20, "Description must be at least 20 characters long"),
@@ -85,12 +100,9 @@ export async function createIssueAction(prevState: FormState, formData: FormData
     violationType: formData.get('violationType'),
   };
 
-  console.log("Server Action Raw Data:", rawData);
-
   const validatedFields = issueSchema.safeParse(rawData);
 
   if (!validatedFields.success) {
-    console.error("Validation Errors:", validatedFields.error.flatten().fieldErrors);
     return {
       message: "Validation failed. Please check your input.",
       errors: validatedFields.error.flatten().fieldErrors,
@@ -99,20 +111,19 @@ export async function createIssueAction(prevState: FormState, formData: FormData
   }
 
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    if (!await validateCsrfOrigin()) {
+      return { message: "Invalid request origin.", success: false };
+    }
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { message: "You must be logged in to submit an issue.", success: false };
     }
-
-    const userId = sessionToken.value;
 
     // Handle Image Upload
     let imageUrl = undefined;
     const imageFile = validatedFields.data.image;
 
-    console.log("[DEBUG] Processing Image:", imageFile ? { name: imageFile.name, size: imageFile.size, type: imageFile.type } : "No image file provided");
+
 
     if (imageFile && imageFile.size > 0 && imageFile.name !== 'undefined') {
       try {
@@ -120,12 +131,12 @@ export async function createIssueAction(prevState: FormState, formData: FormData
         const base64 = buffer.toString('base64');
         const mimeType = imageFile.type || 'image/jpeg';
         imageUrl = `data:${mimeType};base64,${base64}`;
-        console.log("[DEBUG] Image converted to Base64 successfully. Length:", base64.length);
+
       } catch (err) {
         console.error("[ERROR] Error processing issue image:", err);
       }
     } else {
-      console.log("[DEBUG] Image file invalid or empty.");
+
     }
 
     // AI Analysis
@@ -211,14 +222,15 @@ export async function createIssueAction(prevState: FormState, formData: FormData
 
 export async function updateIssueStatusAction(issueId: string, newStatus: IssueStatus, notes?: string, txHash?: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    if (!await validateCsrfOrigin()) {
+      return { success: false, message: 'Invalid request origin.' };
+    }
+    const sessionUserId = await getAuthUserId();
+    if (!sessionUserId) {
       return { success: false, message: 'Unauthorized: You must be logged in.' };
     }
 
-    const user = await getUserById(sessionToken.value);
+    const user = await getUserById(sessionUserId);
     if (!user || user.role !== 'admin') {
       return { success: false, message: 'Unauthorized: Admin access required.' };
     }
@@ -251,14 +263,12 @@ export async function updateIssueStatusAction(issueId: string, newStatus: IssueS
 
 export async function upvoteIssueAction(issueId: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { success: false, message: 'You must be logged in to support an issue.' };
     }
 
-    await incrementUpvote(issueId, sessionToken.value);
+    await incrementUpvote(issueId, userId);
     revalidatePath(`/issues/${issueId}`);
     revalidatePath('/');
     return { success: true, message: 'Upvoted!' };
@@ -271,27 +281,33 @@ export async function upvoteIssueAction(issueId: string) {
 }
 
 export async function remindAdminAction(issueId: string) {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get('session_token');
-
-  if (!sessionToken?.value) {
+  const userId = await getAuthUserId();
+  if (!userId) {
     return { success: false, message: 'You must be logged in to send a reminder.' };
   }
 
-  console.log(`[NOTIFICATION] Reminder sent to admin for issue: ${issueId} by user ${sessionToken.value}`);
-  return { success: true, message: 'A reminder has been sent to the administration.' };
+  try {
+    await createAppNotification({
+      userId: 'admin',
+      title: 'Issue Reminder',
+      message: `A community member is requesting attention on issue #${issueId}.`,
+      href: `/admin/issues/${issueId}`,
+      kind: 'issue_update',
+    });
+    return { success: true, message: 'A reminder has been sent to the administration.' };
+  } catch {
+    return { success: false, message: 'Failed to send reminder.' };
+  }
 }
 
 export async function getNotificationsAction() {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return [];
     }
 
-    const notifications = await getAppNotifications(sessionToken.value);
+    const notifications = await getAppNotifications(userId);
     return notifications;
   } catch (error) {
     console.error("Failed to fetch notifications:", error);
@@ -301,10 +317,8 @@ export async function getNotificationsAction() {
 
 export async function createSOSAlertAction(_prevState: SOSFormState, formData: FormData): Promise<SOSFormState> {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { success: false, message: 'You must be logged in to send an SOS alert.' };
     }
 
@@ -329,7 +343,7 @@ export async function createSOSAlertAction(_prevState: SOSFormState, formData: F
       pincode: validatedFields.data.pincode,
       lat: validatedFields.data.lat ? parseFloat(validatedFields.data.lat) : undefined,
       lng: validatedFields.data.lng ? parseFloat(validatedFields.data.lng) : undefined,
-    }, sessionToken.value);
+    }, userId);
 
     revalidatePath('/');
     revalidatePath('/profile');
@@ -382,10 +396,8 @@ export async function acceptSOSAlertAction(alertId: string, payload?: {
   helperLng?: number;
 }) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { success: false, message: 'You must be logged in to accept an SOS alert.' };
     }
 
@@ -397,7 +409,7 @@ export async function acceptSOSAlertAction(alertId: string, payload?: {
 
     const alert = await acceptSOSAlert(
       alertId,
-      sessionToken.value,
+      userId,
       validatedPayload.success
         ? {
             address: validatedPayload.data.helperLocationAddress,
@@ -426,19 +438,31 @@ export async function acceptSOSAlertAction(alertId: string, payload?: {
 
 export async function resolveSOSAlertAction(alertId: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const sessionUserId = await getAuthUserId();
+    if (!sessionUserId) {
       return { success: false, message: 'Unauthorized: You must be logged in.' };
     }
 
-    const adminUser = await getUserById(sessionToken.value);
-    if (!adminUser || adminUser.role !== 'admin') {
-      return { success: false, message: 'Unauthorized: Admin access required.' };
+    const user = await getUserById(sessionUserId);
+    if (!user) {
+      return { success: false, message: 'Unauthorized: User not found.' };
     }
 
-    const alert = await resolveSOSAlert(alertId, adminUser.id);
+    // Allow admin, the sender, or the accepted helper to resolve
+    const existingAlert = await getSOSAlertById(alertId);
+    if (!existingAlert) {
+      return { success: false, message: 'SOS alert not found.' };
+    }
+
+    const isAdmin = user.role === 'admin';
+    const isSender = existingAlert.senderId === sessionUserId;
+    const isAcceptedHelper = existingAlert.acceptedById === sessionUserId;
+
+    if (!isAdmin && !isSender && !isAcceptedHelper) {
+      return { success: false, message: 'Unauthorized: Only the sender, responder, or an admin can resolve this alert.' };
+    }
+
+    const alert = await resolveSOSAlert(alertId, user.id);
 
     revalidatePath('/admin/sos');
     revalidatePath('/profile');
@@ -460,14 +484,12 @@ export async function resolveSOSAlertAction(alertId: string) {
 
 export async function resolveIssueAction(formData: FormData) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const sessionUserId = await getAuthUserId();
+    if (!sessionUserId) {
       return { success: false, message: 'Unauthorized: You must be logged in.' };
     }
 
-    const user = await getUserById(sessionToken.value);
+    const user = await getUserById(sessionUserId);
     if (!user || user.role !== 'admin') {
       return { success: false, message: 'Unauthorized: Admin access required.' };
     }
@@ -534,24 +556,25 @@ export async function getAdminProfileAction(walletAddress: string) {
 
 export async function adminLoginAction(walletAddress: string, name: string) {
   try {
+    if (!await validateCsrfOrigin()) {
+      return { success: false, message: 'Invalid request origin.' };
+    }
     const { ensureAdminUser } = await import('@/server/data');
 
     if (!walletAddress) {
       return { success: false, message: "Wallet address is required" };
     }
 
-    // Removed whitelist check to allow anyone to register/login as requested
-    // const { checkIsAdminEnv } = await import('@/lib/web3');
-    // const isWhitelisted = checkIsAdminEnv(walletAddress);
-    // if (!isWhitelisted) {
-    //   return { success: false, message: "Unauthorized: Wallet not whitelisted" };
-    // }
+    const { checkIsAdminEnv } = await import('@/lib/web3');
+    const isWhitelisted = checkIsAdminEnv(walletAddress);
+    if (!isWhitelisted) {
+      return { success: false, message: "Unauthorized: Wallet not whitelisted" };
+    }
 
     const user = await ensureAdminUser(walletAddress, name);
 
     const cookieStore = await cookies();
-    // Set session (no expires option = session cookie, deleted on browser close)
-    cookieStore.set('session_token', user.id, {
+    cookieStore.set('session_token', signSessionToken(user.id), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       path: '/',
@@ -598,15 +621,13 @@ function getRewardTreasuryWallet() {
 
 export async function saveRewardWalletAction(walletAddress: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { success: false, message: 'You must be logged in to save a payout wallet.' };
     }
 
     const normalizedWalletAddress = ethers.getAddress(walletAddress.trim());
-    const updatedUser = await updateUserWalletAddress(sessionToken.value, normalizedWalletAddress);
+    const updatedUser = await updateUserWalletAddress(userId, normalizedWalletAddress);
 
     revalidatePath('/profile');
 
@@ -626,14 +647,12 @@ export async function saveRewardWalletAction(walletAddress: string) {
 
 export async function requestRewardClaimAction() {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const userId = await getAuthUserId();
+    if (!userId) {
       return { success: false, message: 'You must be logged in to claim rewards.' };
     }
 
-    const user = await getUserById(sessionToken.value);
+    const user = await getUserById(userId);
     if (!user || user.role === 'admin') {
       return { success: false, message: 'Only community members can claim rewards.' };
     }
@@ -678,14 +697,15 @@ export async function requestRewardClaimAction() {
 
 export async function approveRewardClaimAction(claimId: string, note?: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    if (!await validateCsrfOrigin()) {
+      return { success: false, message: 'Invalid request origin.' };
+    }
+    const sessionUserId = await getAuthUserId();
+    if (!sessionUserId) {
       return { success: false, message: 'Unauthorized: You must be logged in.' };
     }
 
-    const adminUser = await getUserById(sessionToken.value);
+    const adminUser = await getUserById(sessionUserId);
     if (!adminUser || adminUser.role !== 'admin') {
       return { success: false, message: 'Unauthorized: Admin access required.' };
     }
@@ -733,14 +753,12 @@ export async function approveRewardClaimAction(claimId: string, note?: string) {
 
 export async function rejectRewardClaimAction(claimId: string, note?: string) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('session_token');
-
-    if (!sessionToken?.value) {
+    const sessionUserId = await getAuthUserId();
+    if (!sessionUserId) {
       return { success: false, message: 'Unauthorized: You must be logged in.' };
     }
 
-    const adminUser = await getUserById(sessionToken.value);
+    const adminUser = await getUserById(sessionUserId);
     if (!adminUser || adminUser.role !== 'admin') {
       return { success: false, message: 'Unauthorized: Admin access required.' };
     }
@@ -765,4 +783,42 @@ export async function rejectRewardClaimAction(claimId: string, note?: string) {
     };
   }
 }
+
+export async function getSOSAlertByIdAction(alertId: string) {
+  try {
+    const userId = await getAuthUserId();
+    if (!userId) {
+      return { success: false, message: 'Unauthorized' };
+    }
+
+    const alert = await getSOSAlertById(alertId);
+    if (!alert) {
+      return { success: false, message: 'Alert not found' };
+    }
+
+    const user = await getUserById(userId);
+    if (user?.role !== 'admin' && alert.senderId !== userId && alert.acceptedById !== userId) {
+       return { success: false, message: 'Unauthorized to track this alert' };
+    }
+
+    return { success: true, alert };
+  } catch (error) {
+    return { success: false, message: 'Failed to fetch alert' };
+  }
+}
+
+export async function updateSOSHelperLocationAction(alertId: string, lat: number, lng: number) {
+  try {
+    const userId = await getAuthUserId();
+    if (!userId) {
+      return { success: false, message: 'Unauthorized' };
+    }
+
+    const alert = await updateSOSHelperLocation(alertId, userId, lat, lng);
+    return { success: true, alert };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : 'Failed to update location' };
+  }
+}
+
 

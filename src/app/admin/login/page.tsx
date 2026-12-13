@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountArt } from "@/components/auth/AccountPaper";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export default function AdminLoginPage() {
 
                         router.push("/admin/dashboard");
                     }
-                } catch (e) {
+                } catch {
                     localStorage.removeItem("civic_admin_session");
                 }
             }
@@ -110,14 +111,8 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="relative flex items-center justify-center min-h-screen overflow-hidden bg-background">
-            {/* Ambient Background */}
-            <div className="absolute inset-0 z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[100px] rounded-full animate-in fade-in duration-1000" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/20 blur-[100px] rounded-full animate-in fade-in duration-1000 delay-300" />
-            </div>
-
-            <Card className="relative z-10 w-full max-w-md border-muted/20 bg-background/60 backdrop-blur-xl shadow-2xl animate-in zoom-in-95 duration-500">
+        <div className="account-page admin-access">
+            <Card className="account-paper w-full max-w-md">
                 <CardHeader className="text-center space-y-4 pb-2">
                     <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit mb-2 ring-1 ring-primary/20">
                         <ShieldCheck className="w-8 h-8 text-primary" />
@@ -167,10 +162,11 @@ export default function AdminLoginPage() {
                 </CardContent>
                 <CardFooter className="pt-0 justify-center">
                     <p className="text-xs text-muted-foreground/60 text-center">
-                        Secure Environment • End-to-End Encrypted • Blockchain Verified
+                        CivicLens municipal access
                     </p>
                 </CardFooter>
             </Card>
+            <AccountArt />
         </div>
     );
 }

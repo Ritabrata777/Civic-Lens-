@@ -11,7 +11,7 @@ import { getNotificationsAction } from "@/server/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { AppNotification } from "@/lib/types";
-import { adminLogoutAction } from "@/server/actions";
+import { logoutAction } from "@/server/auth-actions";
 
 interface HeaderActionsProps {
     isLoggedIn: boolean; // We might convert this to use a context or cookie check if needed client-side, 
@@ -166,11 +166,11 @@ export function HeaderActions({ isLoggedIn }: { isLoggedIn?: boolean }) {
         setNotifications([]);
 
         // Server logout (clears httpOnly cookie)
-        await adminLogoutAction();
+        await logoutAction();
 
         // Force reload/refresh
         router.refresh();
-        window.location.reload();
+        window.location.assign('/');
     };
 
     if (localIsLoggedIn) {
@@ -178,7 +178,7 @@ export function HeaderActions({ isLoggedIn }: { isLoggedIn?: boolean }) {
             <div className="flex items-center gap-2">
                 <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
                     <PopoverTrigger asChild>
-                        <Button variant="ghost" size="icon" className="relative">
+                        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
                             <Bell className="h-5 w-5" />
                             {/* Simple logic: if notifications exist, show dot. Ideally tracking 'read' state. */}
                             {notifications.length > 0 && (
@@ -186,7 +186,7 @@ export function HeaderActions({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             )}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-80 p-0" align="end">
+                    <PopoverContent className="w-[min(20rem,calc(100vw-1rem))] p-0" align="end">
                         <div className="p-4 font-semibold border-b">Notifications</div>
                         <div className="max-h-80 overflow-y-auto">
                             {loadingNotifications ? (
@@ -220,13 +220,13 @@ export function HeaderActions({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </PopoverContent>
                 </Popover>
 
-                <Link href="/profile" className="hidden md:block">
+                <Link href="/profile" className="hidden lg:block">
                     <Button variant="ghost" size="icon">
                         <UserIcon className="h-5 w-5" />
                     </Button>
                 </Link>
 
-                <Button variant="ghost" size="icon" onClick={handleLogout} title="Sign Out">
+                <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={handleLogout} title="Sign Out">
                     <LogOut className="h-5 w-5" />
                 </Button>
             </div>
@@ -235,10 +235,11 @@ export function HeaderActions({ isLoggedIn }: { isLoggedIn?: boolean }) {
 
     return (
         <>
-            <Button onClick={() => setAuthModalOpen(true)} size="sm">
-                Join Community
+            <Button onClick={() => setAuthModalOpen(true)} size="sm" className="min-h-[44px] px-3 sm:px-4">
+                Join
             </Button>
             <AuthModal isOpen={authModalOpen} onOpenChange={setAuthModalOpen} />
         </>
     );
 }
+

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -19,9 +20,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
     },
-  },
-  typescript: {
-    ignoreBuildErrors: true,
+    optimizePackageImports: ['lucide-react', 'recharts'],
   },
   eslint: {
     ignoreDuringBuilds: true,
@@ -30,19 +29,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
+        hostname: 'api.dicebear.com',
         port: '',
         pathname: '/**',
       },
@@ -50,4 +37,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return nextConfig;
+
+  // Webpack and Turbopack emit incompatible server runtimes.
+  const bundler = process.env.TURBOPACK ? 'turbo' : 'webpack';
+  const preview = process.env.CIVICLENS_PREVIEW === '1' ? '-preview' : '';
+  return { ...nextConfig, distDir: `.next-${bundler}-dev${preview}` };
+}

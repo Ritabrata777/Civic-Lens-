@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import type { Issue, User, IssueStatus, IssueUpdate, BlockchainTransaction, IssueCategory, ResolutionEvidence, AppNotification as AppNotificationType, RewardClaim as RewardClaimType, SOSAlert as SOSAlertType } from '@/lib/types';
 import type { LocalityScoreResult } from '@/lib/types';
 import connectToDatabase, { DatabaseConnectionError } from '@/lib/db';
@@ -275,7 +276,7 @@ export async function addIssue(
 ): Promise<Issue> {
   await ensureDatabaseWriteAccess('addIssue');
   const finalCategory = data.category === 'Other' ? data.otherCategory! : data.category;
-  const newId = `ISSUE-${Math.floor(Math.random() * 90000) + 10000}`;
+  const newId = `ISSUE-${crypto.randomUUID()}`;
 
   // Parse passed coords
   let lat = data.lat ? parseFloat(data.lat) : NaN;
@@ -478,6 +479,26 @@ export async function getAppNotifications(userId: string): Promise<AppNotificati
   });
 }
 
+export async function createAppNotification(opts: {
+  userId: string;
+  title: string;
+  message: string;
+  href?: string;
+  kind: string;
+  relatedSosId?: string;
+}) {
+  await connectToDatabase();
+  await AppNotificationModel.create({
+    user_id: opts.userId,
+    title: opts.title,
+    message: opts.message,
+    href: opts.href,
+    kind: opts.kind,
+    related_sos_id: opts.relatedSosId,
+  });
+}
+
+
 export async function getRewardClaimSummary(userId: string) {
   return withDatabaseReadFallback('getRewardClaimSummary', {
     totalPoints: 0,
@@ -590,7 +611,7 @@ export async function createRewardClaim(data: {
 }): Promise<RewardClaimType> {
   await ensureDatabaseWriteAccess('createRewardClaim');
 
-  const claimId = `CLAIM-${Math.floor(Math.random() * 90000) + 10000}`;
+  const claimId = `CLAIM-${crypto.randomUUID()}`;
   const claim = await RewardClaimModel.create({
     _id: claimId,
     user_id: data.userId,
@@ -726,6 +747,31 @@ export async function getLeaderboard(): Promise<{ user: User; points: number; is
       points: (row.issues_count * 10) + row.total_upvotes + (row.reward_points || 0),
       issuesCount: row.issues_count
     }));
+  });
+}
+
+export async function getActiveObserversCount(): Promise<number> {
+  return withDatabaseReadFallback('getActiveObserversCount', 1200, async () => {
+    return await UserModel.countDocuments({ role: { $ne: 'admin' } });
+  });
+}
+
+export async function getActiveObserversGrowth(): Promise<number> {
+  return withDatabaseReadFallback('getActiveObserversGrowth', 14, async () => {
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    
+    const [totalUsers, recentUsers] = await Promise.all([
+      UserModel.countDocuments({ role: { $ne: 'admin' } }),
+      UserModel.countDocuments({ role: { $ne: 'admin' }, created_at: { $gte: twentyFourHoursAgo } })
+    ]);
+
+    const oldTotal = totalUsers - recentUsers;
+    if (oldTotal === 0) {
+      return recentUsers > 0 ? 100 : 0;
+    }
+
+    const growth = (recentUsers / oldTotal) * 100;
+    return Math.round(growth);
   });
 }
 
@@ -921,7 +967,7 @@ export async function createSOSAlert(data: {
   if (nearbyHeroes.length === 0) {
     nearbyHeroes = await findFallbackSOSHeroes(userId);
   }
-  const alertId = `SOS-${Math.floor(Math.random() * 90000) + 10000}`;
+  const alertId = `SOS-${crypto.randomUUID()}`;
 
   const alertDoc = await SOSAlertModel.create({
     _id: alertId,
@@ -1305,4 +1351,36 @@ export async function addResolutionEvidence(issueId: string, adminId: string, im
     image_url: imageUrl,
     notes: notes || null
   });
+}
+
+export async function getSOSAlertById(alertId: string): Promise<SOSAlertType | undefined> {
+  return withDatabaseReadFallback('getSOSAlertById', undefined, async () => {
+    const alert = await SOSAlertModel.findOne({ _id: alertId }).lean();
+    if (!alert) return undefined;
+
+    const userIds = [alert.sender_id, alert.accepted_by_id].filter(Boolean);
+    const users = await UserModel.find({ _id: { $in: userIds } }).lean();
+    const userMap = new Map(users.map((user: any) => [user._id, user]));
+
+    return mapSOSAlertWithUsers(alert, userMap);
+  });
+}
+
+export async function updateSOSHelperLocation(alertId: string, helperId: string, lat: number, lng: number): Promise<SOSAlertType> {
+  await ensureDatabaseWriteAccess('updateSOSHelperLocation');
+
+  const alert = await SOSAlertModel.findOne({ _id: alertId });
+  if (!alert) throw new Error('SOS alert not found.');
+  if (alert.accepted_by_id !== helperId) throw new Error('Only the accepted helper can update their location.');
+  if (alert.status === 'Resolved') throw new Error('SOS alert is already resolved.');
+
+  alert.accepted_helper_location_lat = lat;
+  alert.accepted_helper_location_lng = lng;
+  await alert.save();
+
+  const userIds = [alert.sender_id, alert.accepted_by_id].filter(Boolean);
+  const users = await UserModel.find({ _id: { $in: userIds } }).lean();
+  const userMap = new Map(users.map((user: any) => [user._id, user]));
+
+  return mapSOSAlertWithUsers(alert.toObject(), userMap);
 }

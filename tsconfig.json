@@ -29,14 +29,19 @@
     }
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
+    ".next-turbo-dev-preview/types/**/*.ts",
+    ".next-turbo-dev/types/**/*.ts",
+    ".next-webpack-dev/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-, "src/components/ui/ui_CivicLens.jsx"  ],
+    "next-env.d.ts",
+    "src/components/ui/ui_CivicLens.jsx"
+  ],
   "exclude": [
     "node_modules",
-    "mobile"
+    "mobile",
+    "brag-output"
   ]
 }

@@ -29,7 +29,7 @@ export default async function AdminRewardsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[2rem] border border-emerald-200/70 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.15),_transparent_30%),linear-gradient(135deg,_rgba(255,255,255,0.98),_rgba(236,253,245,0.95)_48%,_rgba(239,246,255,0.96))] p-8 shadow-sm dark:border-emerald-500/25 dark:bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_30%),linear-gradient(135deg,_rgba(10,18,26,0.98),_rgba(12,32,26,0.96)_48%,_rgba(14,24,40,0.98))]">
+      <section className="glass-panel relative overflow-hidden p-5 sm:p-8">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-300/20 blur-3xl dark:bg-emerald-400/15" />
         <div className="relative z-10 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           <div>
@@ -37,7 +37,7 @@ export default async function AdminRewardsPage() {
               <Gift className="h-4 w-4" />
               Rewards Console
             </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">Approve community payouts</h1>
+            <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">Community payouts</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
               Review reward claims from residents, approve them once verified, and send MATIC directly from the configured treasury wallet to the user payout address.
             </p>

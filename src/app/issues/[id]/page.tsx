@@ -1,23 +1,22 @@
+import Link from 'next/link';
 
 import { getIssueById, getUserById } from '@/server/data';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { StatusBadge } from '@/components/issues/StatusBadge';
-import { MapPin, Calendar, Hash, CheckCircle, ExternalLink } from 'lucide-react';
+import { MapPin, Calendar, Hash, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { IssueTimeline } from '@/components/issues/IssueTimeline';
 import { IssueActions } from '@/components/issues/IssueActions';
 import MapComponent from '@/components/shared/Map';
 import { Separator } from '@/components/ui/separator';
-import { Button } from '@/components/ui/button';
 import { BlockchainVerificationCard } from '@/components/issues/BlockchainVerificationCard';
 import { IssueImageLightbox } from '@/components/issues/IssueImageLightbox';
 
 import { isUserLoggedIn } from '@/lib/auth-server';
 
-// ... existing imports
+
 
 export default async function IssueDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,11 +29,12 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
   const isLoggedIn = await isUserLoggedIn();
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      {/* ... existing Issue Detail Card ... */}
-      <div className="lg:col-span-2 space-y-6">
+    <div className="issue-record grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
+      <Link className="record-back lg:col-span-3" href="/issues">&larr; Public Square</Link>
+      {/* Issue Detail Card */}
+      <div className="min-w-0 lg:col-span-2 space-y-5 sm:space-y-6">
         <Card>
-          <div className="relative h-64 w-full bg-muted">
+          <div className="relative h-52 sm:h-64 w-full bg-muted overflow-hidden rounded-t-lg">
             {issue.imageUrl ? (
               <IssueImageLightbox
                 imageUrl={issue.imageUrl}
@@ -49,33 +49,31 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
             )}
           </div>
           <CardHeader>
-            <div className="flex justify-between items-start">
+            <div className="flex flex-wrap justify-between items-start gap-2">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-1">
                   <Hash className="h-4 w-4" />
                   <span>Issue #{issue.id}</span>
                   <span>•</span>
                   <Calendar className="h-4 w-4" />
                   <span>{format(issue.submittedAt, "PPP")}</span>
                 </div>
-                <CardTitle className="text-2xl font-headline">{issue.title}</CardTitle>
+                <CardTitle className="break-words text-2xl font-headline">{issue.title}</CardTitle>
               </div>
               <StatusBadge status={issue.status} />
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="prose dark:prose-invert max-w-none">
+            <div className="prose dark:prose-invert max-w-none break-words">
               <p>{issue.description}</p>
             </div>
-            {issue.category === 'Other' && ( // Or just show category
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <span className="text-muted-foreground">Category:</span>
-                <span>{issue.category}</span>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              <span className="text-muted-foreground">Category:</span>
+              <span>{issue.category}</span>
+            </div>
 
             {issue.licensePlate && (
-              <div className="flex items-center gap-2 text-sm font-medium mt-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-medium mt-2 p-2 bg-yellow-500/10 border border-yellow-500/20 rounded-md">
                 <span className="text-yellow-600 dark:text-yellow-500 font-bold">Vehicle No:</span>
                 <span className="font-mono text-foreground">{issue.licensePlate}</span>
                 {issue.violationType && (
@@ -95,11 +93,11 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
         {issue.resolutionEvidence && (
           <Card className="border-green-500/20 bg-green-500/5">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-green-700 dark:text-green-400 text-xl">
-                <CheckCircle className="h-6 w-6" />
-                Proof of Fix
-                <span className="text-xs font-normal text-muted-foreground ml-auto bg-background/50 px-2 py-1 rounded-full border">
-                  Verfied by Admin
+              <CardTitle className="flex flex-wrap items-center gap-2 text-green-700 dark:text-green-400 text-lg sm:text-xl">
+                <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 shrink-0" />
+                <span>Proof of Fix</span>
+                <span className="text-xs font-normal text-muted-foreground sm:ml-auto bg-background/50 px-2.5 py-1 rounded-full border">
+                  Verified by Admin
                 </span>
               </CardTitle>
             </CardHeader>
@@ -133,7 +131,7 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
               {issue.resolutionEvidence.notes && (
                 <div className="mt-4 p-3 bg-background/50 rounded-md border text-sm">
                   <span className="font-semibold text-foreground">Admin Note: </span>
-                  <span className="text-muted-foreground">"{issue.resolutionEvidence.notes}"</span>
+                  <span className="text-muted-foreground">&ldquo;{issue.resolutionEvidence.notes}&rdquo;</span>
                 </div>
               )}
             </CardContent>
@@ -148,7 +146,7 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
             <IssueActions issueId={issue.id} initialUpvotes={issue.upvotes} isLoggedIn={isLoggedIn} />
           </CardContent>
         </Card>
-        {/* ... existing content ... */}
+
 
 
         <Card>
@@ -157,7 +155,7 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
           </CardHeader>
           <CardContent className="flex items-center gap-3">
             <Avatar>
-              <AvatarImage src={user?.avatarUrl} alt={user?.name} data-ai-hint={user?.imageHint} />
+              <AvatarImage src={user?.avatarUrl} alt={user?.name} />
               <AvatarFallback>{user?.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>
@@ -171,14 +169,16 @@ export default async function IssueDetailPage({ params }: { params: Promise<{ id
         <BlockchainVerificationCard transaction={issue.blockchainTransaction} />
 
 
+        {issue.location.lat != null && issue.location.lng != null && (
         <Card>
           <CardHeader>
             <CardTitle className="font-headline text-lg">Location</CardTitle>
           </CardHeader>
-          <CardContent className="h-64 rounded-lg overflow-hidden">
+          <CardContent className="h-56 sm:h-64 p-4 pt-0 sm:p-6 sm:pt-0 rounded-lg overflow-hidden">
             <MapComponent lat={issue.location.lat} lng={issue.location.lng} />
           </CardContent>
         </Card>
+        )}
       </div>
     </div>
   );

@@ -1,133 +1,95 @@
-import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ShieldCheck, Users, TrendingUp } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getLeaderboard } from '@/server/data';
-import { LeaderboardReveal } from '@/components/home/LeaderboardReveal';
-import Aurora from '@/components/ui/Aurora';
-import CivicLens from '@/components/ui/bodyText-civicLens';
-import { SOSModal } from '@/components/SOSModal';
-import { cookies } from 'next/headers';
+import { ArrowUp, ScanEye } from 'lucide-react';
+import { LandingHero } from '@/components/home/LandingHero';
+import { ScrollStory } from '@/components/home/ScrollStory';
+import { Action, Words } from '@/components/home/Edition';
+import {
+  MATIC_PER_REWARD_CLAIM, POINTS_PER_RESOLUTION,
+  POINTS_PER_REWARD_CLAIM, SOS_HELP_REWARD_POINTS,
+} from '@/lib/rewards';
 
 
-const features = [
-  {
-    icon: <Users className="w-8 h-8 text-primary" />,
-    title: 'Community Powered',
-    description: 'Civic Lens empowers you to be the eyes and ears of your neighborhood. Report issues like potholes, broken lights, or sanitation problems directly to those who can fix them. Collaborate with neighbors to upvote and prioritize what matters most.',
-  },
-  {
-    icon: <ShieldCheck className="w-8 h-8 text-primary" />,
-    title: 'Transparent & Verifiable',
-    description: 'We believe in absolute transparency. Every reported issue and its resolution status is recorded on an immutable blockchain ledger. This ensures that records cannot be tampered with and authorities remain accountable.',
-  },
-  {
-    icon: <TrendingUp className="w-8 h-8 text-primary" />,
-    title: 'Earn Rewards',
-    description: 'Your civic engagement shouldn\'t go unnoticed. Earn "Civic Points" for every verified report and upvote. Climb the "Local Heroes" leaderboard and redeem points for community recognition and potential cryptocurrency rewards.',
-  }
-];
+const steps = [
+  ['Pin the problem.', 'Photograph a pothole or a broken streetlight. Mark the spot on the map and describe what you saw.', '/report', 'Report an issue', 1],
+  ['Bring in neighbours.', 'Check Public Square for reports on your street. If someone has already flagged the issue, add your upvote.', '/issues', 'Open Public Square', 0],
+  ['See the repair.', 'Track the status in your profile. When the work is complete, compare the repair photo with your original report.', '/profile', 'Track my reports', 2],
+] as const;
 
-export default async function WelcomePage() {
-  const cookieStore = await cookies();
-  const isLoggedIn = !!cookieStore.get('session_token')?.value;
-  const leaderboardEntries = await getLeaderboard();
-
+function FieldGuide() {
   return (
-    <>
-      <div className="space-y-20">
-        <div className="absolute inset-0 z-0 pointer-events-none">
-            <Aurora
-              colorStops={["#4F46E5", "#9333EA", "#DB2777"]}
-              blend={1.5}
-              amplitude={1.2}
-              speed={0.8}
-            />
-        </div>
-        <section className="relative overflow-hidden text-center">
-          
-          <div className="relative z-10 px-4 sm:px-8 lg:px-20 py-16 -mt-12 sm:-mt-16">
-            <div className="flex flex-col items-center justify-center gap-2 mb-6 ">
-              <CivicLens />
-              <span className="text-xl md:text-2xl font-light text-muted-foreground uppercase tracking-widest">
-                Empowering Communities
-              </span>
-            </div>
-
-            <p className="max-w-3xl mx-auto mt-6 text-xl md:text-2xl text-muted-foreground leading-relaxed">
-              Welcome to the future of civic engagement. <strong>Civic Lens</strong> is a
-              decentralized platform that bridges the gap between citizens and local
-              authorities. By combining the power of community reporting with blockchain
-              verifiability, we ensure that every voice is heard, every issue is tracked,
-              and real change is delivered.
-            </p>
-
-            <div className="mt-10 flex flex-col items-center gap-6">
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button asChild size="lg" className="h-12 px-8 text-lg">
-                  <Link href="/issues">Explore the Public Square</Link>
-                </Button>
-
-                <Button asChild size="lg" variant="outline" className="h-12 px-8 text-lg">
-                  <Link href="/report">Report an Issue Now</Link>
-                </Button>
-
-                <SOSModal isLoggedIn={isLoggedIn} />
-              </div>
-
-              <LeaderboardReveal entries={leaderboardEntries} />
-            </div>
-          </div>
-        </section>
-
-
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 font-headline">Why Civic Lens?</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {features.map((feature) => (
-                <Card key={feature.title} className="bg-card border-none shadow-md hover:shadow-xl transition-shadow duration-300">
-                  <CardHeader className="text-center">
-                    <div className="mx-auto bg-primary/10 p-5 rounded-full w-fit mb-4">
-                      {feature.icon}
-                    </div>
-                    <CardTitle className="text-2xl font-headline">{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-center">
-                    <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16">
-          <div className="container mx-auto px-4 text-center max-w-4xl">
-            <h2 className="text-3xl md:text-4xl font-bold mb-8 font-headline">Our Mission</h2>
-            <p className="text-xl text-muted-foreground leading-relaxed mb-8">
-              We are on a mission to create safer, cleaner, and more responsive cities. By leveraging cutting-edge technology like <strong>Artificial Intelligence</strong> for issue categorization and <strong>Blockchain</strong> for trust, we are building a digital infrastructure for the modern citizen. Join us in transforming our shared spaces, one report at a time.
-            </p>
-          </div>
-        </section>
-
-        <section className="text-center py-16 lg:py-24 bg-primary/5 rounded-3xl mx-4">
-          <div className="container mx-auto px-4">
-            <h2 className="text-4xl font-bold font-headline mb-4">Ready to Make a Difference?</h2>
-            <p className="max-w-xl mx-auto text-lg text-muted-foreground mb-8">
-              Join thousands of local heroes who are already improving their neighborhoods. It only takes a minute to get started.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button asChild size="lg" className="px-8">
-                <Link href="/create-account">Create Free Account</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="px-8">
-                <Link href="/login">Login</Link>
-              </Button>
-            </div>
-          </div>
-        </section>
+    <section id="how" className="field-guide" aria-labelledby="guide-title">
+      <div className="guide-heading" data-enter>
+        <div className="edition-label">01 / How it works</div>
+        <h2 id="guide-title"><Words text="From photo" /><br /><em>to fix.</em></h2>
+        <nav aria-label="Reporting steps" className="step-links">
+          {['Report', 'Support', 'Track'].map((label, i) => (
+            <a key={label} href={'#step-' + i}><span>0{i+1}</span>{label}</a>
+          ))}
+        </nav>
       </div>
-    </>
+      <div className="guide-list">
+        {steps.map(([title, detail, href, action, photo], index) => (
+          <article key={href} id={'step-' + index} data-enter>
+            <div className="guide-photo">
+              <Image src={'/street-' + photo + '.webp'} alt="" width={586} height={887} sizes="(max-width: 760px) 90vw, 44vw" />
+              <span>0{index + 1}</span>
+            </div>
+            <h3>{title}</h3><p>{detail}</p>
+            <Action href={href}>{action}</Action>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function EditionFooter() {
+  return (
+    <footer className="edition-footer">
+      <nav aria-label="Footer">
+        <Link href="/issues">Public Square</Link><Link href="/report">Report an issue</Link>
+        <Link href="/civic-score">Civic Score</Link>
+        <a href="#top">Back to top <ArrowUp size={16} /></a>
+      </nav>
+      <div aria-hidden="true"><ScanEye strokeWidth={1.4} />CivicLens</div>
+      <small>© {new Date().getFullYear()} CivicLens</small>
+    </footer>
+  );
+}
+
+export default function WelcomePage() {
+  return (
+    <ScrollStory>
+      <div className="edition-progress" aria-hidden="true" />
+      <LandingHero />
+      <section className="torn-page" data-enter>
+        <h2><Words text="Your street." /><br /><Words text="Your voice." /></h2>
+        <Action href="/report" primary>Report an issue</Action>
+      </section>
+      <FieldGuide />
+      <section className="edition-score" data-enter>
+        <Image src="/riverfront.webp" alt="" fill sizes="100vw" />
+        <div>
+          <div className="edition-label">02 / Civic Score</div>
+          <h2><Words text="How’s your" /><br /><em>neighbourhood?</em></h2>
+          <p>Enter your PIN code to see local reports, resolved issues and the people helping nearby.</p>
+          <Action primary href="/civic-score">Check Civic Score</Action>
+        </div>
+      </section>
+      <section id="rewards" className="edition-rewards" data-enter>
+        <div>
+          <div className="edition-label">03 / Community rewards</div>
+          <h2><Words text="Earn points" /><br /><em>for helping.</em></h2>
+          <Action primary href="/create-account">Create an account</Action>
+        </div>
+        <dl>
+          <div><dt>Your report is resolved</dt><dd>+{POINTS_PER_RESOLUTION} points</dd></div>
+          <div><dt>You help with a nearby SOS</dt><dd>+{SOS_HELP_REWARD_POINTS} points</dd></div>
+          <div><dt>Redeem {POINTS_PER_REWARD_CLAIM} points</dt><dd>{MATIC_PER_REWARD_CLAIM} MATIC</dd></div>
+        </dl>
+      </section>
+      <EditionFooter />
+    </ScrollStory>
   );
 }

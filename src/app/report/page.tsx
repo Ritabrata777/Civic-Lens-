@@ -1,26 +1,15 @@
-import { IssueForm } from "@/components/issues/IssueForm";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-import { redirect } from "next/navigation";
-import { isUserLoggedIn } from "@/lib/auth-server";
-
-// ... existing imports
+import { PageHeading } from '@/components/layout/PageHeading';
+import { IssueForm } from '@/components/issues/IssueForm';
+import { redirect } from 'next/navigation';
+import { isUserLoggedIn } from '@/lib/auth-server';
 
 export default async function ReportIssuePage() {
   const isLoggedIn = await isUserLoggedIn();
-
-  if (!isLoggedIn) {
-    redirect("/login?next=/report");
-  }
-
+  if (!isLoggedIn) redirect('/login?next=/report');
   return (
-    <div className="max-w-3xl mx-auto">
-      <Card>
-        {/* ... */}
-        <CardContent>
-          <IssueForm isLoggedIn={isLoggedIn} />
-        </CardContent>
-      </Card>
+    <div className="report-sheet">
+      <PageHeading title="Report an issue" description="Mark the location and describe what needs attention." />
+      <IssueForm isLoggedIn={isLoggedIn} />
     </div>
   );
 }

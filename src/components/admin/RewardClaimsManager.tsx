@@ -141,7 +141,7 @@ export function RewardClaimsManager({ claims }: RewardClaimsManagerProps) {
                     <span className="text-sm text-muted-foreground">Pending review</span>
                   )}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
                   {claim.status === "Pending" ? (
                     <div className="flex justify-end gap-2">
                       <Button

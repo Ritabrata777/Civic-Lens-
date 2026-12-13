@@ -17,53 +17,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(
-          "text-primary-foreground",
-
-          // base gradient (blue-forward)
-          "bg-[linear-gradient(15deg,#2F3BFF_0%,#FF3232_40%,#000080_75%,#000080_100%)]",
-          "bg-[length:300%_300%]",
-          "bg-[position:0%_50%]",
-          "hover:animate-[civic-gradient-drift_20s_ease-in-out_infinite]",
-
-          // hover modulation (not replacement)
-          "hover:shadow-[0_4px_10px_rgba(47,59,255,100)]",
-          "hover:bg-[position:180%_10%]"
-        ),
-
-        outline: cn(
-          "border border-input text-foreground",
-
-          "bg-[linear-gradient(135deg,rgba(47,59,255,0.15)_0%,rgba(58,41,255,0.15)_45%,rgba(255,148,180,0.15)_75%,rgba(255,50,50,0.15)_100%)]",
-          "bg-[length:300%_300%]",
-          "bg-[position:0%_50%]",
-          "hover:animate-[civic-gradient-drift_20s_ease-in-out_infinite]",
-
-          "hover:shadow-[0_4px_10px_rgba(47,59,255,100)]",
-          "hover:bg-[position:150%_50%]"
-        ),
-
-        ghost: cn(
-          "border border-input text-foreground",
-
-          "bg-[linear-gradient(135deg,rgba(47,59,255,0.15)_0%,rgba(58,41,255,0.15)_45%,rgba(255,148,180,0.15)_75%,rgba(255,50,50,0.15)_100%)]",
-          "bg-[length:300%_300%]",
-          "bg-[position:0%_50%]",
-          "hover:animate-[civic-gradient-drift_20s_ease-in-out_infinite]",
-
-          "hover:shadow-[0_4px_10px_rgba(47,59,255,100)]",
-          "hover:bg-[position:150%_50%]"
-        ),
-
-        localHeroes: cn(
-          "text-slate-950 font-extrabold uppercase tracking-[0.18em]",
-          "border border-amber-200/70",
-          "bg-[linear-gradient(135deg,#FDE047_0%,#F59E0B_40%,#EA580C_100%)]",
-          "shadow-[0_10px_35px_rgba(245,158,11,0.45)]",
-          "hover:brightness-105 hover:shadow-[0_14px_35px_rgba(234,88,12,0.5)] hover:-translate-y-0.5",
-          "active:translate-y-0 active:scale-[0.98]"
-        ),
-
+        default: "glass-action bg-primary text-primary-foreground hover:bg-primary/90",
+        outline: "border border-input bg-background text-foreground hover:bg-muted",
+        ghost: "text-foreground hover:bg-muted",
+        localHeroes: "border border-border text-primary hover:bg-muted",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
 

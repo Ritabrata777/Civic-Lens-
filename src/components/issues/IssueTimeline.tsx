@@ -17,18 +17,18 @@ export function IssueTimeline({ updates }: { updates: IssueUpdate[] }) {
               <div className="h-full w-px bg-border ml-2.5 mt-1" />
             )}
           </div>
-          <div className="flex-1 pb-6 -mt-1">
-            <div className="flex justify-between items-center">
+          <div className="flex-1 min-w-0 pb-6 -mt-1">
+            <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5">
               <p className="font-semibold text-foreground">
                 Status changed to <span className="text-primary">{update.status}</span>
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground shrink-0">
                 {formatDistanceToNow(update.timestamp, { addSuffix: true })}
               </p>
             </div>
-            <p className="text-sm text-muted-foreground mt-1">by {update.updatedBy}</p>
+            <p className="text-sm text-muted-foreground mt-1 break-words">by {update.updatedBy}</p>
             {update.notes && (
-              <p className="text-sm bg-secondary p-2 rounded-md mt-2">
+              <p className="text-sm bg-secondary p-2 rounded-md mt-2 break-words">
                 {update.notes}
               </p>
             )}

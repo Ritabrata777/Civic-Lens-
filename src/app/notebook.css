@@ -1,0 +1,258 @@
+/* Shared notebook palette for the citizen and municipal workspaces. */
+:root {
+  --font-primary:var(--edition-sans);
+  --font-mono:var(--font-primary);
+  --font-serif:var(--font-primary);
+  --background:44 96% 97%;
+  --foreground:48 7% 13%;
+  --card:0 0% 100%;
+  --card-foreground:var(--foreground);
+  --popover:var(--card);
+  --popover-foreground:var(--foreground);
+  --primary:217 89% 47%;
+  --primary-foreground:0 0% 100%;
+  --secondary:216 81% 95%;
+  --secondary-foreground:218 52% 25%;
+  --muted:45 22% 93%;
+  --muted-foreground:220 9% 38%;
+  --accent:215 90% 94%;
+  --accent-foreground:217 81% 34%;
+  --border:45 11% 83%;
+  --input:220 10% 80%;
+  --ring:216 92% 52%;
+  --radius:9px;
+  --sheet-line:#37383212;
+  --sheet-rules:repeating-linear-gradient(transparent 0 25px,var(--sheet-line) 25px 26px);
+  --blue-rules:repeating-linear-gradient(transparent 0 23px,#15428e36 23px 24px);
+}
+html.dark {
+  --background:228 11% 13%;
+  --foreground:44 40% 95%;
+  --card:222 10% 17%;
+  --primary:213 99% 72%;
+  --primary-foreground:216 65% 12%;
+  --secondary:216 30% 23%;
+  --secondary-foreground:215 80% 91%;
+  --muted:225 9% 22%;
+  --muted-foreground:218 12% 76%;
+  --accent:216 45% 26%;
+  --accent-foreground:213 100% 88%;
+  --border:218 8% 31%;
+  --input:220 9% 42%;
+  --sheet-line:#ffffff0a;
+}
+html:root {
+  --ink:hsl(var(--foreground)); --paper:hsl(var(--background));
+  --rule:hsl(var(--border)); --quiet:hsl(var(--muted-foreground));
+}
+body.font-body { font-family:var(--edition-sans); color:var(--ink); background:var(--sheet-rules),var(--paper) }
+body :is(.font-body,.font-headline,.font-display,.font-serif,.font-mono) { font-family:var(--edition-sans) }
+body .journal-nav[data-paper=true] { padding-inline:max(4vw,calc(50% - 580px)); background:var(--edition-paper); color:var(--edition-ink) }
+.journal-links [aria-current=page],.journal-links a:hover { color:inherit }
+.journal-nav[data-paper=true] .journal-links [aria-current=page] { color:#1163db }
+.journal-links [aria-current=page]::after { transform:scaleX(1) }
+body .journal-nav[data-paper=true] button[aria-label="SOS emergency"] { color:#bb2530 }
+body .journal-tools .member { gap:3px }
+body .journal-tools .member button { color:var(--edition-ink) }
+.app-sheet { width:min(92%,1160px); padding:calc(var(--bar) + 40px) 0 72px }
+.app-sheet :is(h1,h2,h3),[role=dialog] :is(h1,h2,h3) { letter-spacing:-.045em; font-weight:600 }
+body :is(.glass-panel,.glass-card,[role=dialog],[role=alertdialog],.square-tools,.square-empty,.admin-tabs,.profile-cover,.report-sheet form) {
+  background:hsl(var(--card)); color:var(--ink); border:1px solid var(--rule);
+  border-radius:13px; box-shadow:0 3px 0 #23221308; backdrop-filter:none;
+}
+body :is(.glass-panel,.glass-card) :is(.glass-panel,.glass-card) { box-shadow:none; border-radius:9px }
+body :is(.app-sheet,[role=dialog]) :is(button,a.inline-flex,[role=combobox]):not(.journal-toggle):not(.civic-home *) { border-radius:8px; box-shadow:none }
+body :is(.glass-action,.field-button) { border:0; background:#176be9; color:white; font-weight:600; border-radius:8px; box-shadow:none; transition:background .2s }
+body :is(.glass-action,.field-button):hover { background:#0a52bd }
+body :is(.app-sheet,[role=dialog]) :is(input:not([type=file],[type=checkbox],[type=radio]),textarea,button[role=combobox]):not(.civic-home *) {
+  color:var(--ink); background:hsl(var(--card)); border:1px solid hsl(var(--input)); border-radius:8px;
+}
+body :is(input,textarea):focus-visible:not(.civic-home *) { outline:2px solid hsl(var(--ring)); outline-offset:2px }
+body .site-foot { background:var(--sheet-rules),var(--paper); color:var(--ink); border-color:var(--rule); padding:22px max(4vw,calc(50% - 580px)) }
+.site-foot a:hover { color:hsl(var(--primary)) }
+.site-foot .journal-brand { font:650 18px var(--edition-sans) }
+.site-foot nav { flex-wrap:wrap; font-size:13px }
+.site-foot small { color:var(--quiet) }
+
+/* Section covers and citizen tools */
+.app-sheet:has(.book-heading) { padding-top:var(--bar) }
+.book-heading {
+  position:relative; isolation:isolate; margin-bottom:32px; text-align:center; color:white;
+  padding:clamp(44px,5vw,76px) 0 clamp(52px,6vw,86px);
+}
+.book-heading::before {
+  content:''; position:absolute; inset:0 auto -12px 50%; width:100vw; transform:translateX(-50%); z-index:-1;
+  background:var(--blue-rules),linear-gradient(#287cf82e,#1261db42),url('/kolkata.webp') center 25% / 100% auto no-repeat,#216fee;
+  clip-path:polygon(0 0,100% 0,100% 96%,94% 98%,88% 96%,82% 99%,77% 97%,64% 100%,59% 98%,54% 99%,49% 96%,38% 99%,33% 97%,28% 99%,18% 96%,12% 99%,7% 97%,0 98%);
+}
+.book-heading h1 { font:600 clamp(42px,5vw,80px)/1.05 var(--edition-sans); letter-spacing:-.065em }
+.book-heading>span { display:block; font-size:13px; margin-bottom:12px }
+.book-heading p { font-size:clamp(15px,1.22vw,20px); max-width:min(48ch,58vw); margin:14px auto 0; text-wrap:balance }
+body .book-heading .field-button { margin-top:22px; background:#fffdf6; color:#222; padding:12px 19px; font-size:14px; gap:16px }
+body .book-heading .field-button:hover { background:#e6efff; color:#164595 }
+.square-tools { padding:16px; margin-bottom:24px }
+
+.public-index { padding:0 }
+.square-tools { display:grid; align-items:center; grid-template-columns:1fr minmax(185px,26%) auto; gap:16px }
+.square-tools select { width:100%; min-width:0; padding:0 12px; height:44px; font:500 14px var(--edition-sans); border-radius:8px; background:hsl(var(--card)); color:var(--ink); border:1px solid hsl(var(--input)) }
+.square-tools [role=status] { text-align:right; color:var(--quiet); font-size:14px; white-space:nowrap }
+.issue-record .record-back { width:fit-content; font-size:14px; color:hsl(var(--primary)); font-weight:600 }
+.record-back:hover { text-decoration:underline }
+.report-sheet .report-divider { font-size:clamp(19px,2vw,24px); border-bottom:1px solid var(--rule); padding-bottom:12px }
+.profile-ledger .glass-panel { min-width:0 }
+.profile-ledger .glass-panel h3 { font-size:13px; letter-spacing:.02em; text-transform:none }
+@media(max-width:640px) {
+  .square-tools { grid-template-columns:1fr auto; gap:10px }
+  .square-tools label { grid-column:1/-1 }
+}
+@media(max-height:820px) {
+}
+
+.square-empty { margin:0 auto; width:100% }
+.report-print>div { border-radius:12px; padding:6px; box-shadow:0 3px 0 #1918180a; transition:translate .25s, border-color .25s }
+.report-print img { border-radius:8px }
+.report-print:hover>div { translate:0 -4px; border-color:hsl(var(--primary)) }
+.score-book .glass-card { overflow:hidden }
+.score-book .glass-card>div:first-child { background:var(--sheet-rules),hsl(var(--card)); border-bottom:1px solid var(--rule); margin-bottom:16px }
+.score-book .glass-card h3 { font-size:21px }
+.score-book .glass-card form { padding-top:6px }
+.score-book .glass-card form button { min-height:44px }
+.score-book .glass-card [class*="bg-gradient"] { background:#175dcc; color:white; border-radius:9px }
+.score-book .glass-card [class*="from-rose"] { background:#a43240 }
+.score-book .glass-card [class*="from-amber"] { background:#965309 }
+.score-book .glass-card [class*="from-emerald"] { background:#146849 }
+.score-book .glass-card .border-dashed { border-style:solid; background:hsl(var(--secondary)); border-radius:8px }
+.report-sheet form { padding:clamp(18px,3.5vw,42px) }
+.report-sheet .glass-card form { padding:0; border:0; box-shadow:none }
+.report-sheet form [class*="rounded-["] { border-radius:9px; box-shadow:none }
+.issue-record .glass-card { overflow:hidden }
+.issue-record>div:first-child>.glass-card:first-child { border-top:5px solid #176be9 }
+.issue-record>div:last-child>.glass-card>div:first-child { background:var(--sheet-rules),hsl(var(--secondary)); padding-block:18px; margin-bottom:16px }
+.issue-record h3 { line-height:1.18 }
+.profile-cover { border-top:8px solid #176be9 }
+body .profile-book .profile-cover { background:var(--sheet-rules),hsl(var(--card)); border-top:7px solid #176be9 }
+.profile-book .profile-cover h1 { font-size:clamp(26px,4vw,52px); line-height:1.08 }
+.profile-book h2 { font-size:clamp(22px,2.4vw,32px) }
+.profile-book .glass-panel { border-radius:12px }
+body .alert-sheet { border-top:6px solid #ca3042 }
+.alert-sheet>div:first-child { background:var(--sheet-rules),hsl(var(--card)) }
+.admin-tabs { padding:6px 16px }
+.admin-tabs .admin-mast { padding-inline:0; margin:auto }
+.admin-tabs nav a { border-radius:7px; font-weight:550 }
+.municipal-book .glass-panel:first-child { background:var(--sheet-rules),hsl(var(--card)); border-top:5px solid #176be9 }
+.municipal-book .glass-panel:first-child h1 { color:var(--ink); font-size:clamp(26px,3vw,43px); line-height:1.1 }
+.municipal-book .glass-panel:first-child [class*="blur-"]:not([class*="backdrop-blur"]) { display:none }
+.municipal-book table { background:hsl(var(--card)); font-size:14px }
+.municipal-book thead { background:hsl(var(--muted)) }
+.municipal-book th { color:var(--ink); font-weight:600 }
+.municipal-book tbody tr:hover { background:hsl(var(--secondary)) }
+body [role=dialog] { box-shadow:0 18px 55px #10172c2e }
+body [role=dialog] h2 { font-size:24px }
+body [role=dialog] button { border-radius:8px }
+@media(max-width:760px) {
+  .app-sheet { padding-block:calc(var(--bar) + 22px) 44px }
+  .book-heading p { max-width:31ch }
+  .book-heading::before { background-size:auto,auto,135% auto; background-position:center,center,center 15% }
+  .book-heading { margin-bottom:25px }
+  .square-tools { padding:12px }
+  .square-tools input { font-size:16px }
+  body .site-foot { gap:16px; align-items:flex-start; flex-direction:column; padding:24px 6vw }
+  .site-foot nav { gap:8px 16px }
+  .municipal-book .admin-tabs { padding:6px 10px }
+  .admin-tabs nav a { padding:8px; font-size:12px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .book-heading p,.score-book .glass-card { animation-delay:.09s }
+  .book-heading a,.square-tools { animation-delay:.16s }
+}
+
+
+.report-totals { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:24px }
+.report-totals>div { border-top:1px solid var(--rule); padding-top:14px }
+.report-totals dt { color:var(--quiet); font-size:14px }
+.report-totals dd { font:600 clamp(30px,3vw,46px)/1.3 var(--edition-sans); letter-spacing:-.055em; font-variant-numeric:tabular-nums }
+.report-totals>div:first-child dd { color:hsl(var(--primary)) }
+@media(max-width:560px) {
+  .report-totals { grid-template-columns:1fr 1fr }
+}
+
+
+/* Account spread */
+.app-sheet:has(.account-page) {
+  width:100%; padding:var(--bar) 0 0; background:var(--edition-paper);
+  --foreground:45 8% 13%; --muted-foreground:222 7% 37%; --card:0 0% 100%;
+  --background:44 96% 97%; --muted:44 22% 93%; --primary:217 86% 46%;
+  --secondary:216 90% 96%; --border:42 15% 82%; --input:42 10% 78%;
+  --ink:#21221f; --quiet:#62635e; --rule:#dad8cf; color:var(--ink); color-scheme:light;
+}
+body:has(.account-page) .site-foot { display:none }
+.app-sheet:has(.admin-access) .municipal-book>div { padding:0 }
+.account-page {
+  display:grid; grid-template-columns:1fr 1fr; align-items:center;
+  min-height:calc(100svh - var(--bar));
+}
+.account-page.enrollment { grid-template-columns:1.35fr 1fr }
+body .account-page .account-paper {
+  width:min(78%,405px); min-width:0; max-width:none; margin:0 auto; padding:48px 0;
+  background:none; border:none; box-shadow:none; color:var(--ink);
+}
+body .enrollment .account-paper { width:min(85%,625px) }
+.account-paper header { margin-bottom:32px }
+.account-paper header h1 {
+  font:600 clamp(36px,3.8vw,49px)/1.08 var(--edition-sans); letter-spacing:-.065em;
+}
+.account-paper header p { margin-top:12px; font-size:15px; color:var(--quiet); text-wrap:pretty }
+.account-paper form label { font:550 14px/1.45 var(--edition-sans); color:var(--ink); text-transform:none; letter-spacing:-.015em }
+.account-paper form input { font-size:16px }
+.account-paper form input::placeholder { color:#797b80 }
+.account-paper form button[type=submit] { font-size:15px; min-height:49px; background:#1468e6 }
+.account-paper form button[type=submit]:hover { background:#0f52c3 }
+.account-paper [class*="text-emerald"] { color:#14674e }
+.account-links { text-align:center; font-size:14px; color:var(--quiet); padding-top:4px }
+.account-links a { color:#125dcb; font-weight:600 }
+.account-links a:hover { text-decoration:underline }
+.account-links>a { display:inline-flex; gap:7px; align-items:center; margin-top:28px; color:var(--quiet); font-size:13px; font-weight:500 }
+.admin-access .account-paper>div { padding-inline:0 }
+.admin-access .account-paper>div:last-child p { color:var(--quiet) }
+.account-art {
+  position:sticky; top:var(--bar); align-self:start; min-height:calc(100svh - var(--bar));
+  overflow:hidden; isolation:isolate; background:var(--blue-rules),#287ff5;
+  color:white; text-align:center;
+}
+.account-art::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:var(--blue-rules),url('/kolkata.webp') center bottom/100% auto no-repeat;
+  mask-image:linear-gradient(to top,black 0 39%,transparent 68%);
+}
+.account-art>div {
+  position:absolute; inset:31% 0 auto; transform:translateY(-50%);
+  font:600 min(7.9vw,12svh)/.95 var(--edition-sans); letter-spacing:-.082em;
+}
+.account-art span { position:relative }
+.account-art svg { position:absolute; left:0; top:97%; width:106%; overflow:visible }
+@media(min-width:901px) and (max-aspect-ratio: 5/4) {
+  .account-art::before { background-size:auto,auto 55% }
+}
+@media(max-width:1000px) {
+  .account-page.enrollment { display:flex; flex-direction:column }
+  .enrollment .account-art { width:100%; min-height:24vw; margin-top:auto }
+  .enrollment .account-art>div { display:none }
+  .enrollment .account-art::before { mask-image:none; background-size:auto,100% auto }
+}
+@media(max-width:900px) {
+  .account-page { display:flex; flex-direction:column }
+  body .account-page .account-paper { width:min(86%,420px); padding:clamp(35px,6svh,72px) 0; margin:auto }
+  body .enrollment .account-paper { width:min(88%,625px) }
+  .account-art { width:100%; min-height:clamp(88px,26vw,200px); position:relative; top:auto }
+  .account-art::before { mask-image:none; background-size:auto,100% auto }
+  .account-art>div { display:none }
+  .account-paper header h1 { font-size:clamp(34px,8.6vw,46px) }
+  .account-paper header { margin-bottom:24px }
+  .account-paper header p { margin-top:8px; font-size:14px }
+  .account-links>a { margin-top:20px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .account-art path { stroke-dasharray:700; animation:sketch .85s .24s var(--ease-print) backwards }
+  @keyframes sketch { from { stroke-dashoffset:700 } }
+}
+

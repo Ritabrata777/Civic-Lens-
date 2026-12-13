@@ -7,6 +7,8 @@ import { cookies } from "next/headers";
 import connectToDatabase, { DatabaseConnectionError } from "@/lib/db";
 import UserModel from "@/db/models/User";
 import { ethers } from "ethers";
+import { signSessionToken } from "@/lib/session";
+import { getAuthUserId } from "@/lib/auth-server";
 
 const registrationSchema = z.object({
     name: z.string().min(2, "Name is required"),
@@ -62,7 +64,7 @@ export async function createUserAction(prevState: RegistrationFormState, formDat
             return { message: "User with this email already exists.", success: false };
         }
 
-        const newId = `user-${Math.floor(Math.random() * 100000)}`;
+        const newId = `user-${crypto.randomUUID()}`;
 
         // Handle avatar
         let avatarUrl = `https://api.dicebear.com/9.x/initials/svg?seed=${name}`;
@@ -99,11 +101,12 @@ export async function createUserAction(prevState: RegistrationFormState, formDat
             role: 'user'
         });
 
-        console.log("User created in DB:", email);
+
+
 
         // SET COOKIE
         const cookieStore = await cookies();
-        cookieStore.set('session_token', newId, { httpOnly: true, path: '/' });
+        cookieStore.set('session_token', signSessionToken(newId), { httpOnly: true, path: '/' });
 
         revalidatePath('/profile');
         return { message: "Account created successfully! You can now log in.", success: true };
@@ -155,7 +158,7 @@ export async function loginUserAction(prevState: LoginFormState, formData: FormD
         if (user && user.password === password) {
             // Create session
             const cookieStore = await cookies();
-            cookieStore.set('session_token', user._id, { httpOnly: true, path: '/' });
+            cookieStore.set('session_token', signSessionToken(user._id), { httpOnly: true, path: '/' });
 
             return { message: "Login successful!", success: true };
         } else {
@@ -178,10 +181,8 @@ export async function updateProfilePhotoAction(
     formData: FormData
 ): Promise<ProfilePhotoFormState> {
     try {
-        const cookieStore = await cookies();
-        const sessionToken = cookieStore.get('session_token');
-
-        if (!sessionToken?.value) {
+        const userId = await getAuthUserId();
+        if (!userId) {
             return { message: "Please log in first.", success: false };
         }
 
@@ -197,7 +198,7 @@ export async function updateProfilePhotoAction(
         const avatarUrl = `data:${profilePhoto.type || 'image/jpeg'};base64,${buffer.toString('base64')}`;
 
         await UserModel.updateOne(
-            { _id: sessionToken.value },
+            { _id: userId },
             { $set: { avatar_url: avatarUrl } }
         );
 
@@ -212,4 +213,10 @@ export async function updateProfilePhotoAction(
             : "Failed to update profile photo.";
         return { message, success: false };
     }
+}
+
+export async function logoutAction() {
+    const cookieStore = await cookies();
+    cookieStore.delete('session_token');
+    return { success: true };
 }

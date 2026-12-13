@@ -54,19 +54,20 @@ export function IssueDataTable<TData, TValue>({
   })
 
   return (
-    <div>
-        <div className="flex items-center py-4 gap-2">
+    <div className="min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center py-4 gap-2">
             <Input
             placeholder="Filter by title..."
             value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
                 table.getColumn("title")?.setFilterValue(event.target.value)
             }
-            className="max-w-sm"
+            className="w-full sm:max-w-sm"
             />
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="ml-auto">
+                <Button variant="outline" className="flex-1 sm:flex-none">
                 Filter Status
                 </Button>
             </DropdownMenuTrigger>
@@ -94,7 +95,7 @@ export function IssueDataTable<TData, TValue>({
             </DropdownMenu>
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="outline">
+                <Button variant="outline" className="flex-1 sm:flex-none">
                 Filter Category
                 </Button>
             </DropdownMenuTrigger>
@@ -120,6 +121,7 @@ export function IssueDataTable<TData, TValue>({
                 })}
             </DropdownMenuContent>
             </DropdownMenu>
+            </div>
       </div>
         <div className="rounded-md border">
         <Table>

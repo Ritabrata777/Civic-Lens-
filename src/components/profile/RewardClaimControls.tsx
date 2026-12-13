@@ -106,29 +106,29 @@ export function RewardClaimControls({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-2xl border border-border/70 bg-background/70 p-3">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Payout Wallet</p>
-        <p className="mt-1 text-sm font-medium text-foreground">
-          {walletAddress ? shortenAddress(walletAddress) : "No wallet saved yet"}
+    <div className="space-y-4 w-full">
+      <div className="rounded-[16px] border border-outline-variant/10 bg-background/50 p-4">
+        <p className="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Payout Wallet</p>
+        <p className="mt-1 flex items-center gap-2 text-sm font-headline tracking-wide text-on-surface">
+          {walletAddress ? shortenAddress(walletAddress) : <span className="opacity-50 italic">No wallet saved yet</span>}
         </p>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row w-full mt-4">
         <Button
           type="button"
           variant="outline"
-          className="sm:flex-1"
+          className="sm:flex-1 h-12 rounded-full border border-primary/30 bg-background hover:bg-primary/20 hover:text-primary hover:border-primary/60 transition-all font-headline font-bold uppercase tracking-wider text-[11px] text-on-surface-variant group shadow-sm"
           onClick={handleConnectWallet}
           disabled={isSavingWallet || isPending}
         >
-          {isSavingWallet ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wallet className="mr-2 h-4 w-4" />}
+          {isSavingWallet ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wallet className="mr-2 h-4 w-4 text-primary/70 group-hover:text-primary transition-colors" />}
           {walletAddress ? "Update Wallet" : "Save Wallet"}
         </Button>
 
         <Button
           type="button"
-          className="sm:flex-[1.2]"
+          className="sm:flex-[1.2] h-12 rounded-full bg-gradient-to-r from-secondary to-[#c026d3] border-0 shadow-[0_10px_25px_rgba(192,38,211,0.25)] hover:shadow-[0_15px_35px_rgba(192,38,211,0.4)] hover:-translate-y-0.5 transition-all font-headline font-bold uppercase tracking-wider text-[11px] text-white disabled:opacity-50 disabled:hover:shadow-none disabled:hover:translate-y-0"
           onClick={handleClaim}
           disabled={!walletAddress || hasPendingClaim || claimUnits < 1 || isPending || isSavingWallet}
         >
@@ -141,19 +141,23 @@ export function RewardClaimControls({
         </Button>
       </div>
 
-      {hasPendingClaim ? (
-        <p className="text-xs text-amber-700">
-          Your last reward request is already waiting for admin approval.
-        </p>
-      ) : claimUnits > 0 ? (
-        <p className="text-xs text-emerald-700">
-          {claimablePoints} points are ready. This claim will request {claimableMaticAmount.toFixed(2)} MATIC.
-        </p>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          Earn {pointsUntilNextClaim} more point{pointsUntilNextClaim === 1 ? "" : "s"} to unlock your next reward claim.
-        </p>
-      )}
+      <div className="pt-2">
+        {hasPendingClaim ? (
+          <p className="text-[11px] font-body text-amber-500/80 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            Your last reward request is already waiting for admin approval.
+          </p>
+        ) : claimUnits > 0 ? (
+          <p className="text-[11px] font-body text-secondary/90 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse shadow-[0_0_10px_rgba(147,51,234,0.8)]"></span>
+            <strong className="text-white">{claimablePoints} points</strong> are ready. This claim will request <strong className="text-white">{claimableMaticAmount.toFixed(2)} MATIC</strong>.
+          </p>
+        ) : (
+          <p className="text-[11px] font-body text-on-surface-variant/60">
+            Earn <strong className="text-on-surface-variant font-headline">{pointsUntilNextClaim}</strong> more point{pointsUntilNextClaim === 1 ? "" : "s"} to unlock your next reward claim.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

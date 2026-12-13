@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge';
 import type { IssueStatus } from '@/lib/types';
 
 type StatusBadgeProps = {
@@ -6,19 +5,20 @@ type StatusBadgeProps = {
   className?: string;
 };
 
-const statusColors: Record<IssueStatus, string> = {
-  Pending: 'bg-yellow-500/80 border-yellow-500/80 hover:bg-yellow-500/90',
-  Seen: 'bg-blue-500/80 border-blue-500/80 hover:bg-blue-500/90',
-  Accepted: 'bg-indigo-500/80 border-indigo-500/80 hover:bg-indigo-500/90',
-  'In Progress': 'bg-purple-500/80 border-purple-500/80 hover:bg-purple-500/90',
-  Resolved: 'bg-green-600/80 border-green-600/80 hover:bg-green-600/90',
-  Rejected: 'bg-red-600/80 border-red-600/80 hover:bg-red-600/90',
+const dotColors: Record<IssueStatus, string> = {
+  Pending: 'bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.8)]',
+  Seen: 'bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]',
+  Accepted: 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.8)]',
+  'In Progress': 'bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.8)]',
+  Resolved: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
+  Rejected: 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]',
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
-    <Badge className={`text-white text-[10px] uppercase tracking-wider font-bold ${statusColors[status]} ${className}`}>
+    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/80 backdrop-blur-md border border-outline-variant/20 text-on-surface text-[10px] uppercase tracking-widest font-bold font-headline transition-colors hover:bg-surface-variant ${className}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${dotColors[status]}`} />
       {status}
-    </Badge>
+    </div>
   );
 }

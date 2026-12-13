@@ -177,7 +177,7 @@ export function AdminActions({ issueId, currentStatus }: AdminActionsProps) {
                                     {config.label}
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-80" side="bottom" align="end">
+                            <PopoverContent className="w-[min(20rem,calc(100vw-2rem))]" side="bottom" align="end">
                                 <div className="grid gap-4">
                                     <div className="space-y-2">
                                         <h4 className="font-medium leading-none">

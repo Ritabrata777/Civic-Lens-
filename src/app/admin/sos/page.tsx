@@ -34,7 +34,7 @@ function emergencyTone(type: string) {
 
   if (normalized.includes("medical")) {
     return {
-      shell: "border-rose-200/80 bg-gradient-to-br from-white via-rose-50/80 to-rose-100/80 dark:border-rose-500/25 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.94),rgba(68,11,30,0.82)_55%,rgba(127,29,29,0.68))]",
+      shell: "border-rose-200 dark:border-rose-500/30",
       chip: "border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300",
       accent: "bg-rose-500 dark:bg-rose-400/80",
     };
@@ -42,14 +42,14 @@ function emergencyTone(type: string) {
 
   if (normalized.includes("safety")) {
     return {
-      shell: "border-amber-200/80 bg-gradient-to-br from-white via-amber-50/80 to-orange-100/80 dark:border-amber-500/25 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.94),rgba(69,26,3,0.82)_55%,rgba(120,53,15,0.68))]",
+      shell: "border-amber-200 dark:border-amber-500/30",
       chip: "border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
       accent: "bg-amber-500 dark:bg-amber-400/80",
     };
   }
 
   return {
-    shell: "border-sky-200/80 bg-gradient-to-br from-white via-sky-50/80 to-cyan-100/80 dark:border-sky-500/25 dark:bg-[linear-gradient(135deg,rgba(15,23,42,0.94),rgba(12,74,110,0.78)_55%,rgba(8,47,73,0.68))]",
+    shell: "border-sky-200 dark:border-sky-500/30",
     chip: "border-sky-200 bg-sky-100 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
     accent: "bg-sky-500 dark:bg-sky-400/80",
   };
@@ -95,7 +95,7 @@ export default async function AdminSOSPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[2rem] border border-red-200/70 bg-[radial-gradient(circle_at_top_left,_rgba(248,113,113,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.98),_rgba(254,242,242,0.92)_42%,_rgba(255,247,237,0.95))] p-8 shadow-sm dark:border-red-500/25 dark:bg-[radial-gradient(circle_at_top_left,_rgba(248,113,113,0.16),_transparent_32%),linear-gradient(135deg,_rgba(8,12,24,0.98),_rgba(36,10,18,0.92)_42%,_rgba(51,26,10,0.88))]">
+      <section className="glass-panel relative overflow-hidden p-5 sm:p-8">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-red-300/20 blur-3xl dark:bg-red-400/15" />
         <div className="absolute bottom-0 right-20 h-24 w-24 rounded-full bg-orange-200/20 blur-2xl dark:bg-orange-300/10" />
         <div className="relative z-10 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
@@ -104,7 +104,7 @@ export default async function AdminSOSPage() {
               <Siren className="h-4 w-4" />
               Admin SOS Tracking
             </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">Emergency command board</h1>
+            <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">SOS alerts</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
               Watch active incidents, see which Local Hero accepted each request, and jump straight into map routing without leaving the admin panel.
             </p>
@@ -202,7 +202,7 @@ export default async function AdminSOSPage() {
                     <div className={`hidden w-2 shrink-0 lg:block ${tone.accent}`} />
 
                     <div className="flex-1">
-                      <div className="border-b border-black/5 px-5 py-5 dark:border-white/10">
+                      <div className="border-b border-black/5 px-4 py-4 sm:px-5 sm:py-5 dark:border-white/10">
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
@@ -257,16 +257,16 @@ export default async function AdminSOSPage() {
                         </div>
                       </div>
 
-                      <div className="grid gap-4 p-5 xl:grid-cols-[1fr_auto_1fr] xl:items-stretch">
-                        <div className="rounded-[1.5rem] border border-white/80 bg-white/80 p-5 shadow-sm dark:border-white/10 dark:bg-slate-950/60">
+                      <div className="grid gap-4 p-4 sm:p-5 xl:grid-cols-[1fr_auto_1fr] xl:items-stretch">
+                        <div className="rounded-2xl sm:rounded-[1.5rem] border border-white/80 bg-white/80 p-4 sm:p-5 shadow-sm dark:border-white/10 dark:bg-slate-950/60 min-w-0">
                           <div className="flex items-center gap-2 text-sm font-semibold text-rose-700 dark:text-rose-300">
                             <UserRound className="h-4 w-4" />
                             Sender
                           </div>
                           <p className="mt-3 text-lg font-semibold text-slate-950 dark:text-slate-50">{alert.senderName || alert.senderId}</p>
-                          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{alert.locationAddress}</p>
+                          <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300 break-words">{alert.locationAddress}</p>
                           {alert.details ? (
-                            <div className="mt-4 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
+                            <div className="mt-4 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900/80 dark:text-slate-300 break-words">
                               {alert.details}
                             </div>
                           ) : null}
@@ -281,7 +281,7 @@ export default async function AdminSOSPage() {
                           </div>
                         </div>
 
-                        <div className="rounded-[1.5rem] border border-white/80 bg-white/80 p-5 shadow-sm dark:border-white/10 dark:bg-slate-950/60">
+                        <div className="rounded-2xl sm:rounded-[1.5rem] border border-white/80 bg-white/80 p-4 sm:p-5 shadow-sm dark:border-white/10 dark:bg-slate-950/60 min-w-0">
                           <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                             <ShieldCheck className="h-4 w-4" />
                             Accepted Helper

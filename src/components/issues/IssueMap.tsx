@@ -25,7 +25,7 @@ export function IssueMap({ issues }: IssueMapProps) {
     };
 
     return (
-        <Card className="w-full h-[500px] overflow-hidden border-border/50 shadow-sm">
+        <Card className="w-full h-[360px] sm:h-[460px] md:h-[500px] overflow-hidden border-border/50 shadow-sm">
             <CardHeader className="p-4 border-b bg-muted/30">
                 <CardTitle className="flex items-center gap-2 text-lg">
                     <MapPin className="w-5 h-5 text-primary" />
@@ -72,7 +72,7 @@ export function IssueMap({ issues }: IssueMapProps) {
                             longitude={selectedIssue.location.lng}
                             latitude={selectedIssue.location.lat}
                             onClose={() => setSelectedIssue(null)}
-                            className="min-w-[300px]"
+                            maxWidth="min(300px, calc(100% - 24px))"
                         >
                             <div className="p-1">
                                 <div className="flex justify-between items-start gap-2 mb-2">

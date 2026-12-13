@@ -41,14 +41,13 @@ export function IssueImageLightbox({
                         alt={title}
                         fill
                         className="object-cover"
-                        data-ai-hint={imageHint}
                     />
                 </div>
             </DialogTrigger>
             <DialogContent className="max-w-4xl border-none bg-transparent p-0">
                 <DialogTitle className="sr-only">Issue Image</DialogTitle>
                 <div
-                    className="relative w-full h-[85vh] flex items-center justify-center pointer-events-none"
+                    className="relative w-full h-[75dvh] sm:h-[85dvh] flex items-center justify-center pointer-events-none"
                     onClick={() => setIsOpen(false)}
                 >
                     <div className="relative w-full h-full pointer-events-auto">
